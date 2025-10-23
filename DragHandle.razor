@@ -1,4 +1,4 @@
-﻿<div data-itemid="@Id" draggable="true" class="drag_handle @(HideWhenDragging? "drag_handle_hide_when_dragging":"") @Class" style="@Style">@ChildContent</div>
+﻿<div data-itemid="@Id" data-draggingclass="@DraggingClass" draggable="true" class="drag_handle @(HideWhenDragging ? "drag_handle_hide_when_dragging" : "") @Class" style="@Style">@ChildContent</div>
 
 @code {
     [Parameter]

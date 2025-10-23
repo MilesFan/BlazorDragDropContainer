@@ -18,6 +18,8 @@ function listenToDragStart(event) {
     if (!event.target) return;
     if (event.target.classList && event.target.classList.contains('drag_handle')) {
         isDragging = true;
+        let draggClass = event.target.dataset.draggingclass;
+        if (draggClass) event.target.classList.add(draggClass);
         let container = parentUntil(event.target, "dragdropcontainer");
         event.target.classList.remove('dragover');
         let itemid = event.target.dataset.itemid;
@@ -87,6 +89,9 @@ async function listenToDropZoneDrop(event) {
     }
 }
 async function listenToDragEnd(event) {
+
+    let draggClass = event.target.dataset.draggingclass;
+    if (draggClass) event.target.classList.remove(draggClass);
 
     let container = parentUntil(event.target, "dragdropcontainer");
     container.querySelectorAll(".drag_handle").forEach(task => task.style.removeProperty('display'));

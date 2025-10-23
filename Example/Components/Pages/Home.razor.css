@@ -1,0 +1,7 @@
+﻿::deep .dragover
+{
+    color:red !important;
+}
+::deep .dragging{
+    background-color:orange;
+}

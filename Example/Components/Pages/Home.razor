@@ -5,11 +5,17 @@
 Welcome to your new app.
 
 <DragDropContainer OnDrop="OnDrop">
-    @foreach (var itemId in ItemIds)
+    @for(int i = 0; i< ItemIds.Count(); i++)
     {
-        <DragHandle Id="@itemId" HideWhenDragging>@itemId</DragHandle>
-        <DropZone Id="@itemId" ExtraData="Up" DragOverClass="dragover">@itemId Up</DropZone>
-        <DropZone Id="@itemId" ExtraData="Down" DragOverClass="dragover">@itemId Down</DropZone>
+        var itemId = ItemIds[i];
+        <div style="display:flex; flex-direction:row;">
+            @if (i == 0)
+            {
+                <DropZone Id="@itemId" ExtraData="Up" DragOverClass="dragover" Style="@($"margin: 0; position: absolute;position-anchor: --i{itemId};bottom: anchor(top); right: anchor(left); translate: 0 50%;")">➔</DropZone>
+            }
+            <DragHandle Id="@itemId" HideWhenDragging="false" DraggingClass="dragging" Style="@($"anchor-name:--i{itemId}")"><div style="padding: 40px; border: 1px solid gray; ">@itemId</div></DragHandle>
+            <DropZone Id="@itemId" ExtraData="Down" DragOverClass="dragover" Style="@($"margin: 0; position: absolute;position-anchor: --i{itemId};top: anchor(bottom); right: anchor(left); translate: 0 -50%;")">➔</DropZone>
+        </div>
     }
 </DragDropContainer>
 
@@ -18,13 +24,35 @@ Welcome to your new app.
     private List<string> ItemIds = new();
     private void OnDrop(Tuple<string, string, string> data)
     {
+        var targetIndex = ItemIds.IndexOf(data.Item1);
+        if (targetIndex == -1) return;
+        var target = ItemIds[targetIndex];
+        var referrenceIndex = ItemIds.IndexOf(data.Item2);
+        if (referrenceIndex == -1 || targetIndex == referrenceIndex) return;
+        if (data.Item3=="Down")
+        {
+            ItemIds.RemoveAt(targetIndex);
+            if (targetIndex < referrenceIndex)
+            {
+                ItemIds.Insert(referrenceIndex, target);
+            }
+            else
+            {
+                ItemIds.Insert(referrenceIndex + 1, target);
+            }
+        }
+        else
+        {
+            ItemIds.RemoveAt(targetIndex);
+            ItemIds.Insert(referrenceIndex, target);
+        }
         Console.WriteLine($"{data.Item1}, {data.Item2}, {data.Item3}");
     }
     protected override void OnInitialized()
     {
         for (int i = 0; i < 10; i++)
         {
-            ItemIds.Add(Guid.NewGuid().ToString());
+            ItemIds.Add(i.ToString());
         }
         base.OnInitialized();
     }
