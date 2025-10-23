@@ -1,0 +1,56 @@
+﻿@implements IAsyncDisposable
+<div class="dragdropcontainer" id="@ContainerId">@ChildContent</div>
+@code {
+    [Inject]
+    private IJSRuntime jsRuntime { get; set; } = default!;
+    private IJSObjectReference module = default!;
+    private DotNetObjectReference<DragDropContainer> objectReference = default!;
+
+    [Parameter]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    [Parameter]
+    public string ContainerId { get; set; } = "DragDropContainer" + Guid.NewGuid().ToString();
+
+    [Parameter]
+    public EventCallback<Tuple<string, string, string>> OnDrop { get; set; }
+
+    protected override void OnInitialized()
+    {
+        objectReference = DotNetObjectReference.Create(this);
+        base.OnInitialized();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", $"./_content/BlazorDragDropContainer/blazordragdropcontainer.js");
+            await module.InvokeVoidAsync("init", objectReference, ContainerId);
+        }
+    }
+
+    [JSInvokable]
+    public async Task JsOnDrop(string sourceId, string targetId, string extraData)
+    {
+        if (!OnDrop.HasDelegate) return;
+        await OnDrop.InvokeAsync(new Tuple<string, string, string>(sourceId, targetId, extraData));
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        try
+        {
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("uninit", ContainerId);
+                await module.DisposeAsync();
+            }
+        }
+        catch (Exception) { }
+
+        try
+        {
+            if (objectReference is not null) objectReference.Dispose();
+        }
+        catch (Exception) { }
+    }
+}
